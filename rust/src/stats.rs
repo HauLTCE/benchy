@@ -487,8 +487,8 @@ fn exact_mw_two_sided_p(n1: usize, n2: usize, u_min: usize) -> f64 {
         return 1.0;
     }
     let mut tail = 0.0_f64;
-    for u in 0..=u_min.min(max_u) {
-        tail += dp[n1][u];
+    for &count in dp[n1].iter().take(u_min.min(max_u) + 1) {
+        tail += count;
     }
     (2.0 * tail / total_ways).clamp(0.0, 1.0)
 }

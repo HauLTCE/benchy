@@ -1,3 +1,5 @@
+#![allow(dead_code)]
+
 //! Property-based, boundary, and adversarial fuzz tests for Rust benchy.
 
 #[path = "../src/doctor.rs"]

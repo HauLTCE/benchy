@@ -580,7 +580,9 @@ impl SimpleRegex {
         caps: &mut Vec<Option<(usize, usize)>>,
         budget: &mut usize,
     ) -> Option<usize> {
-        let mut positions: Vec<(usize, Vec<Option<(usize, usize)>>)> = vec![(pos, caps.clone())];
+        type Span = Option<(usize, usize)>;
+        type CaptureState = (usize, Vec<Span>);
+        let mut positions: Vec<CaptureState> = vec![(pos, caps.clone())];
         let mut cur_pos = pos;
         let mut cur_caps = caps.clone();
         let limit = max.unwrap_or(chars.len() - pos + 1);
@@ -628,7 +630,7 @@ fn extract_metric(re: &SimpleRegex, stdout: &str) -> Result<f64, BenchError> {
     let raw = caps
         .get(1)
         .and_then(|o| o.as_deref())
-        .or_else(|| caps.get(0).and_then(|o| o.as_deref()))
+        .or_else(|| caps.first().and_then(|o| o.as_deref()))
         .ok_or_else(|| {
             BenchError::Command("--metric-regex produced an empty match.".to_string())
         })?;

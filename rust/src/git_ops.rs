@@ -176,6 +176,7 @@ fn resolve_subdir(wt: &Path, rel_sub: &Path, ref_label: &str) -> Result<PathBuf,
     Ok(candidate)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn compare_prepared_worktrees(
     run_a: &Path,
     run_b: &Path,
