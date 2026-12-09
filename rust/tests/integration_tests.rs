@@ -144,7 +144,7 @@ fn test_integration_git_compare_bisect_and_demo() {
     git(&["config", "commit.gpgsign", "false"], &tmp);
 
     let mut shas = Vec::new();
-    for (idx, ms) in [2, 2, 40, 40].iter().enumerate() {
+    for (idx, ms) in [2, 2, 80, 80].iter().enumerate() {
         fs::write(tmp.join("delay.txt"), format!("{}\n", ms)).unwrap();
         fs::write(tmp.join("step.txt"), format!("{}\n", idx)).unwrap();
         git(&["add", "."], &tmp);
@@ -169,11 +169,11 @@ fn test_integration_git_compare_bisect_and_demo() {
             "--cmd",
             &cmd,
             "--runs",
-            "4",
+            "8",
             "--warmup",
             "1",
             "--threshold",
-            "10",
+            "35",
             "--json",
         ])
         .output()
@@ -193,11 +193,11 @@ fn test_integration_git_compare_bisect_and_demo() {
             "--cmd",
             &cmd,
             "--runs",
-            "4",
+            "8",
             "--warmup",
             "1",
             "--threshold",
-            "10",
+            "35",
             "--json",
         ])
         .output()
@@ -213,7 +213,7 @@ fn test_integration_git_compare_bisect_and_demo() {
     assert!(bi_out.contains("\"steps\":["));
 
     let demo = Command::new(benchy_bin())
-        .args(["demo", "--runs", "4", "--warmup", "1", "--json"])
+        .args(["demo", "--runs", "8", "--warmup", "1", "--json"])
         .output()
         .unwrap();
     assert_eq!(demo.status.code(), Some(0));
