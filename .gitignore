@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Rust
+# Note: benchy-dev has zero Cargo dependencies, so Cargo.lock is intentionally ignored
+# to avoid churn across rustc versions; commit it if external dependencies are ever added.
+/rust/target/
+Cargo.lock
+
+# benchy runtime & local artifacts
+.benchy/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# AI tool artifacts
+.claude/
+.cursor/

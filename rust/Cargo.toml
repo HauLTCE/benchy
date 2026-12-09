@@ -1,0 +1,18 @@
+[package]
+name = "benchy-dev"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.63"
+description = "Zero-dependency micro-benchmark, git worktree comparator, performance bisector, and CI regression gate."
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/HauLTCE/benchy"
+homepage = "https://github.com/HauLTCE/benchy"
+keywords = ["benchmark", "performance", "cli", "git", "regression"]
+categories = ["command-line-utilities", "development-tools::profiling"]
+
+[[bin]]
+name = "benchy"
+path = "src/main.rs"
+
+[dependencies]

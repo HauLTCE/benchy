@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "benchy-dev"
+version = "1.0.0"
+description = "Zero-dependency micro-benchmark, git worktree comparator, performance bisector, and CI regression gate."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+  { name = "HauLTCE" }
+]
+keywords = ["benchmark", "performance", "cli", "git", "regression", "ci", "zero-dependency"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Testing",
+  "Topic :: System :: Benchmark",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/HauLTCE/benchy"
+Repository = "https://github.com/HauLTCE/benchy"
+Issues = "https://github.com/HauLTCE/benchy/issues"
+
+[project.scripts]
+benchy = "benchy.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["benchy*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

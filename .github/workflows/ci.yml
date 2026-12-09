@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Python (${{ matrix.os }} / ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run Python unit & integration tests
+        env:
+          PYTHONPATH: python
+        run: python -m unittest discover -s python/tests -v
+      - name: Smoke test Python CLI demo
+        env:
+          PYTHONPATH: python
+        run: python -m benchy demo --runs 4 --warmup 1 --json
+
+  node:
+    name: Node.js (${{ matrix.os }} / Node ${{ matrix.node-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node-version: ["18", "20", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Syntax check & Node built-in tests
+        working-directory: node
+        run: |
+          npm run check
+          npm test
+      - name: Smoke test Node CLI demo
+        run: node node/bin/benchy.js demo --runs 4 --warmup 1 --json
+
+  rust:
+    name: Rust (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build & test Rust crate
+        working-directory: rust
+        run: |
+          cargo test --verbose
+          cargo build --verbose
+      - name: Smoke test Rust CLI demo
+        working-directory: rust
+        run: cargo run -- demo --runs 4 --warmup 1 --json
+
+  conformance:
+    name: Cross-Language Conformance (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    needs: [python, node, rust]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Rust binary
+        working-directory: rust
+        run: cargo build
+      - name: Run shared cross-language conformance suite
+        run: python conformance/run_conformance.py --require-all

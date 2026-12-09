@@ -1,0 +1,88 @@
+name: Quality & Coverage
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  quality:
+    name: Lint, Coverage, Version Sync & Zero-Dep Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Install Python lint & coverage tools (dev-only)
+        run: python -m pip install --upgrade ruff coverage
+
+      - name: Python Ruff & compileall
+        run: |
+          ruff check --config python/pyproject.toml python/benchy python/tests conformance
+          python -m compileall -q python/benchy python/tests conformance
+
+      - name: Python test coverage gate (>= 85%)
+        env:
+          PYTHONPATH: python
+        run: |
+          coverage run --source=python/benchy -m unittest discover -s python/tests
+          coverage report --show-missing --fail-under=85
+
+      - name: Node syntax check
+        working-directory: node
+        run: npm run check
+
+      - name: Rust fmt, clippy & check
+        working-directory: rust
+        run: |
+          cargo fmt -- --check
+          cargo clippy --all-targets -- -D warnings
+
+      - name: Enforce version sync & zero runtime dependencies across Python, Node, and Rust
+        run: |
+          python - << 'EOF'
+          import json, re, tomllib
+          from pathlib import Path
+
+          py = tomllib.loads(Path("python/pyproject.toml").read_text("utf-8"))
+          assert py["project"]["dependencies"] == [], f"Python deps not empty: {py['project']['dependencies']}"
+          v_py_toml = py["project"]["version"]
+
+          py_init = Path("python/benchy/__init__.py").read_text("utf-8")
+          v_py_init = re.search(r'__version__\s*=\s*"([^"]+)"', py_init).group(1)
+
+          node = json.loads(Path("node/package.json").read_text("utf-8"))
+          assert node.get("dependencies", {}) == {}, f"Node deps not empty: {node.get('dependencies')}"
+          v_node_pkg = node["version"]
+
+          node_cli = Path("node/src/cli.js").read_text("utf-8")
+          v_node_cli = re.search(r'VERSION\s*=\s*"([^"]+)"', node_cli).group(1)
+
+          cargo = tomllib.loads(Path("rust/Cargo.toml").read_text("utf-8"))
+          assert cargo.get("dependencies", {}) == {}, f"Rust deps not empty: {cargo.get('dependencies')}"
+          v_cargo = cargo["package"]["version"]
+
+          rust_main = Path("rust/src/main.rs").read_text("utf-8")
+          v_rust_main = re.search(r'const VERSION: &str = "([^"]+)";', rust_main).group(1)
+
+          versions = {
+              "python/pyproject.toml": v_py_toml,
+              "python/benchy/__init__.py": v_py_init,
+              "node/package.json": v_node_pkg,
+              "node/src/cli.js": v_node_cli,
+              "rust/Cargo.toml": v_cargo,
+              "rust/src/main.rs": v_rust_main,
+          }
+          assert len(set(versions.values())) == 1, f"Version mismatch: {versions}"
+          print(f"Verified version {v_py_toml} and zero runtime dependencies across Python, Node, and Rust.")
+          EOF

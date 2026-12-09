@@ -1,0 +1,39 @@
+{
+  "name": "benchy-dev",
+  "version": "1.0.0",
+  "description": "Zero-dependency micro-benchmark, git worktree comparator, performance bisector, and CI regression gate.",
+  "type": "module",
+  "bin": {
+    "benchy": "./bin/benchy.js",
+    "benchy-dev": "./bin/benchy.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check bin/benchy.js && node --check src/stats.js && node --check src/runner.js && node --check src/git.js && node --check src/doctor.js && node --check src/reporter.js && node --check src/cli.js && node --check test/benchy.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "benchmark",
+    "performance",
+    "cli",
+    "git",
+    "regression",
+    "ci",
+    "zero-dependency"
+  ],
+  "author": "HauLTCE",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HauLTCE/benchy.git"
+  },
+  "dependencies": {}
+}
