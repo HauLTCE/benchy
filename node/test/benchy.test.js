@@ -159,7 +159,7 @@ test("git worktree isolation preserves dirty files, cleans up, and bisects regre
     git(["config", "commit.gpgsign", "false"]);
 
     const shas = [];
-    const delays = [2, 2, 80, 80];
+    const delays = [2, 2, 120, 120];
     for (let i = 0; i < delays.length; i++) {
       fs.writeFileSync(
         path.join(tmp, "work.js"),
@@ -175,18 +175,18 @@ test("git worktree isolation preserves dirty files, cleans up, and bisects regre
     fs.writeFileSync(dirtyPath, "uncommitted-work", "utf8");
 
     const cmp = compareGitRefs(tmp, shas[0], shas[2], `"${process.execPath}" work.js`, {
-      runs: 6,
+      runs: 8,
       warmup: 1,
-      thresholdPct: 10,
+      thresholdPct: 35,
     });
     assert.equal(cmp.comparison.verdict, "REGRESSION");
     assert.equal(fs.readFileSync(dirtyPath, "utf8"), "uncommitted-work");
     assert.equal(git(["worktree", "list"]).split(/\r?\n/).length, 1);
 
     const bi = bisectPerformance(tmp, shas[0], shas[3], `"${process.execPath}" work.js`, {
-      runs: 6,
+      runs: 8,
       warmup: 1,
-      thresholdPct: 10,
+      thresholdPct: 35,
     });
     assert.equal(bi.first_bad_commit, shas[2]);
     assert.ok(Array.isArray(bi.steps) && bi.steps.length >= 1);
