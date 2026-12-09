@@ -191,7 +191,7 @@ test("git worktree isolation preserves dirty files, cleans up, and bisects regre
     assert.equal(bi.first_bad_commit, shas[2]);
     assert.ok(Array.isArray(bi.steps) && bi.steps.length >= 1);
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
 
@@ -269,11 +269,11 @@ test("cli: doctor, run, check, diff, suite, param, demo, timeout, and validation
     assert.equal(JSON.parse(demoRes.stdout).comparison.verdict, "REGRESSION");
 
     const toRes = runBin(
-      ["run", "--cmd", `"${process.execPath}" -e "setTimeout(()=>{}, 5000)"`, "--runs", "1", "--warmup", "0", "--timeout", "0.2"],
-      tmp
+      ["run", "--cmd", `"${process.execPath}" -e "setTimeout(()=>{}, 1500)"`, "--runs", "1", "--warmup", "0", "--timeout", "0.2"],
+      os.tmpdir()
     );
     assert.equal(toRes.status, 1);
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });

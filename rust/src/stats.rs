@@ -230,7 +230,11 @@ pub fn detect_bimodality(values: &[f64]) -> bool {
 }
 
 pub fn summarize(values_ms: &[f64]) -> SummaryStats {
-    let finite: Vec<f64> = values_ms.iter().copied().filter(|x| x.is_finite()).collect();
+    let finite: Vec<f64> = values_ms
+        .iter()
+        .copied()
+        .filter(|x| x.is_finite())
+        .collect();
     if finite.is_empty() {
         return SummaryStats {
             count: 0,
@@ -560,12 +564,24 @@ pub fn mann_whitney_u(a: &[f64], b: &[f64]) -> (f64, f64) {
 
 pub fn compare_samples(baseline: &[f64], candidate: &[f64], gate: &GateConfig) -> ComparisonResult {
     let base_finite: Vec<f64> = baseline.iter().copied().filter(|x| x.is_finite()).collect();
-    let cand_finite: Vec<f64> = candidate.iter().copied().filter(|x| x.is_finite()).collect();
+    let cand_finite: Vec<f64> = candidate
+        .iter()
+        .copied()
+        .filter(|x| x.is_finite())
+        .collect();
 
     let (n1, b_mean, m2_a) = welford(&base_finite);
     let (n2, c_mean, m2_b) = welford(&cand_finite);
-    let v1 = if n1 >= 2 { (m2_a / ((n1 - 1) as f64)).max(0.0) } else { 0.0 };
-    let v2 = if n2 >= 2 { (m2_b / ((n2 - 1) as f64)).max(0.0) } else { 0.0 };
+    let v1 = if n1 >= 2 {
+        (m2_a / ((n1 - 1) as f64)).max(0.0)
+    } else {
+        0.0
+    };
+    let v2 = if n2 >= 2 {
+        (m2_b / ((n2 - 1) as f64)).max(0.0)
+    } else {
+        0.0
+    };
 
     let mut b_sorted = base_finite.clone();
     b_sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
@@ -618,7 +634,11 @@ pub fn compare_samples(baseline: &[f64], candidate: &[f64], gate: &GateConfig) -
     // Holm-Bonferroni correction for m = 2 tests (Welch + Mann-Whitney)
     let min_p = welch_p.min(mw_p);
     let significant = (min_p < gate.alpha / 2.0) || (welch_p < gate.alpha && mw_p < gate.alpha);
-    let test_name = if welch_p <= mw_p { "Welch" } else { "Mann-Whitney" };
+    let test_name = if welch_p <= mw_p {
+        "Welch"
+    } else {
+        "Mann-Whitney"
+    };
 
     let delta_pct = round_half_away(raw_delta_pct, 2);
     let p50_delta_pct = round_half_away(raw_p50_delta_pct, 2);
@@ -640,7 +660,10 @@ pub fn compare_samples(baseline: &[f64], candidate: &[f64], gate: &GateConfig) -
     let size_delta_pct = match (gate.baseline_size_bytes, gate.candidate_size_bytes) {
         (Some(b), Some(c)) => {
             if b > 0 {
-                Some(round_half_away(((c as f64 - b as f64) / b as f64) * 100.0, 2))
+                Some(round_half_away(
+                    ((c as f64 - b as f64) / b as f64) * 100.0,
+                    2,
+                ))
             } else if c > 0 {
                 Some(ZERO_BASE_DELTA_CAP)
             } else {
@@ -783,7 +806,10 @@ pub fn estimate_complexity(points: &[(f64, f64)]) -> (String, f64) {
     let models: Vec<(&str, Vec<f64>)> = vec![
         ("~O(log n)", ns.iter().map(|&n| (n + 1.0).log2()).collect()),
         ("~O(n)", ns.clone()),
-        ("~O(n log n)", ns.iter().map(|&n| n * (n + 1.0).log2()).collect()),
+        (
+            "~O(n log n)",
+            ns.iter().map(|&n| n * (n + 1.0).log2()).collect(),
+        ),
         ("~O(n^2)", ns.iter().map(|&n| n * n).collect()),
         ("~O(n^3)", ns.iter().map(|&n| n * n * n).collect()),
     ];

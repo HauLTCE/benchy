@@ -43,7 +43,9 @@ impl JsonValue {
 
     pub fn as_u64(&self) -> Option<u64> {
         match self {
-            JsonValue::Number(n) if n.is_finite() && *n >= 0.0 && n.fract() == 0.0 => Some(*n as u64),
+            JsonValue::Number(n) if n.is_finite() && *n >= 0.0 && n.fract() == 0.0 => {
+                Some(*n as u64)
+            }
             _ => None,
         }
     }
@@ -96,7 +98,10 @@ impl<'a> Parser<'a> {
             Some(b'f') => self.parse_literal(b"false", JsonValue::Bool(false)),
             Some(b'n') => self.parse_literal(b"null", JsonValue::Null),
             Some(b'-') | Some(b'0'..=b'9') => self.parse_number(),
-            Some(c) => Err(format!("Unexpected character '{}' at byte {}", c as char, self.pos)),
+            Some(c) => Err(format!(
+                "Unexpected character '{}' at byte {}",
+                c as char, self.pos
+            )),
             None => Err("Unexpected end of JSON input".to_string()),
         }
     }
@@ -140,14 +145,38 @@ impl<'a> Parser<'a> {
                     return Err("Unterminated escape in JSON string".to_string());
                 }
                 match self.bytes[self.pos] {
-                    b'"' => { out.push('"'); self.pos += 1; }
-                    b'\\' => { out.push('\\'); self.pos += 1; }
-                    b'/' => { out.push('/'); self.pos += 1; }
-                    b'b' => { out.push('\u{0008}'); self.pos += 1; }
-                    b'f' => { out.push('\u{000c}'); self.pos += 1; }
-                    b'n' => { out.push('\n'); self.pos += 1; }
-                    b'r' => { out.push('\r'); self.pos += 1; }
-                    b't' => { out.push('\t'); self.pos += 1; }
+                    b'"' => {
+                        out.push('"');
+                        self.pos += 1;
+                    }
+                    b'\\' => {
+                        out.push('\\');
+                        self.pos += 1;
+                    }
+                    b'/' => {
+                        out.push('/');
+                        self.pos += 1;
+                    }
+                    b'b' => {
+                        out.push('\u{0008}');
+                        self.pos += 1;
+                    }
+                    b'f' => {
+                        out.push('\u{000c}');
+                        self.pos += 1;
+                    }
+                    b'n' => {
+                        out.push('\n');
+                        self.pos += 1;
+                    }
+                    b'r' => {
+                        out.push('\r');
+                        self.pos += 1;
+                    }
+                    b't' => {
+                        out.push('\t');
+                        self.pos += 1;
+                    }
                     b'u' => {
                         self.pos += 1;
                         let code = self.parse_hex4()?;

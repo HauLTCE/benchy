@@ -119,7 +119,10 @@ enum CharMatcher {
     Digit(bool),
     Word(bool),
     Space(bool),
-    Class { negated: bool, items: Vec<ClassItem> },
+    Class {
+        negated: bool,
+        items: Vec<ClassItem>,
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -167,8 +170,16 @@ enum RegexNode {
     Atom(CharMatcher),
     AnchorStart,
     AnchorEnd,
-    Group { index: Option<usize>, node: Box<RegexNode> },
-    Repeat { node: Box<RegexNode>, min: usize, max: Option<usize>, lazy: bool },
+    Group {
+        index: Option<usize>,
+        node: Box<RegexNode>,
+    },
+    Repeat {
+        node: Box<RegexNode>,
+        min: usize,
+        max: Option<usize>,
+        lazy: bool,
+    },
 }
 
 struct RegexParser {
@@ -216,7 +227,9 @@ impl RegexParser {
     }
 
     fn parse_atom(&mut self) -> Result<RegexNode, String> {
-        let c = self.peek().ok_or_else(|| "Unexpected end of regex".to_string())?;
+        let c = self
+            .peek()
+            .ok_or_else(|| "Unexpected end of regex".to_string())?;
         self.pos += 1;
         match c {
             '^' => Ok(RegexNode::AnchorStart),
@@ -251,7 +264,9 @@ impl RegexParser {
     }
 
     fn parse_escape(&mut self) -> Result<RegexNode, String> {
-        let c = self.peek().ok_or_else(|| "Trailing backslash in regex".to_string())?;
+        let c = self
+            .peek()
+            .ok_or_else(|| "Trailing backslash in regex".to_string())?;
         self.pos += 1;
         let m = match c {
             'd' => CharMatcher::Digit(false),
@@ -284,7 +299,9 @@ impl RegexParser {
             first = false;
             self.pos += 1;
             if c == '\\' {
-                let esc = self.peek().ok_or_else(|| "Unterminated escape in [...]".to_string())?;
+                let esc = self
+                    .peek()
+                    .ok_or_else(|| "Unterminated escape in [...]".to_string())?;
                 self.pos += 1;
                 let item = match esc {
                     'd' => ClassItem::Digit(false),
@@ -486,7 +503,12 @@ impl SimpleRegex {
                 Some(end)
             }
             RegexNode::Seq(items) => self.match_seq(items, 0, chars, pos, caps, budget),
-            RegexNode::Repeat { node, min, max, lazy } => {
+            RegexNode::Repeat {
+                node,
+                min,
+                max,
+                lazy,
+            } => {
                 let rest: &[RegexNode] = &[];
                 self.match_repeat(node, *min, *max, *lazy, rest, chars, pos, caps, budget)
             }
@@ -508,14 +530,32 @@ impl SimpleRegex {
         if *budget == 0 {
             return None;
         }
-        if let RegexNode::Repeat { node, min, max, lazy } = &items[idx] {
-            return self.match_repeat(node, *min, *max, *lazy, &items[idx + 1..], chars, pos, caps, budget);
+        if let RegexNode::Repeat {
+            node,
+            min,
+            max,
+            lazy,
+        } = &items[idx]
+        {
+            return self.match_repeat(
+                node,
+                *min,
+                *max,
+                *lazy,
+                &items[idx + 1..],
+                chars,
+                pos,
+                caps,
+                budget,
+            );
         }
         if let RegexNode::Alt(branches) = &items[idx] {
             for b in branches {
                 let mut saved = caps.clone();
                 if let Some(mid) = self.match_node(b, chars, pos, &mut saved, budget) {
-                    if let Some(end) = self.match_seq(items, idx + 1, chars, mid, &mut saved, budget) {
+                    if let Some(end) =
+                        self.match_seq(items, idx + 1, chars, mid, &mut saved, budget)
+                    {
                         *caps = saved;
                         return Some(end);
                     }
@@ -589,7 +629,9 @@ fn extract_metric(re: &SimpleRegex, stdout: &str) -> Result<f64, BenchError> {
         .get(1)
         .and_then(|o| o.as_deref())
         .or_else(|| caps.get(0).and_then(|o| o.as_deref()))
-        .ok_or_else(|| BenchError::Command("--metric-regex produced an empty match.".to_string()))?;
+        .ok_or_else(|| {
+            BenchError::Command("--metric-regex produced an empty match.".to_string())
+        })?;
     let val: f64 = raw.trim().parse().map_err(|_| {
         BenchError::Command(format!(
             "--metric-regex matched '{}' which is not a valid finite number.",
@@ -609,12 +651,7 @@ fn extract_metric(re: &SimpleRegex, stdout: &str) -> Result<f64, BenchError> {
 // Subprocess spawning, timeout enforcement, and stream draining
 // ---------------------------------------------------------------------------
 
-fn spawn_shell(
-    command: &str,
-    cwd: Option<&str>,
-    has_stdin: bool,
-    capture_stdout: bool,
-) -> Command {
+fn spawn_shell(command: &str, cwd: Option<&str>, has_stdin: bool, capture_stdout: bool) -> Command {
     #[cfg(windows)]
     let mut cmd = {
         let mut c = Command::new("cmd");
@@ -718,12 +755,14 @@ fn run_shell_once(
         None
     };
 
-    let stdout_handle = child.stdout.take().map(|out| {
-        thread::spawn(move || read_capped(out, 1_048_576))
-    });
-    let stderr_handle = child.stderr.take().map(|err| {
-        thread::spawn(move || read_capped(err, 2000))
-    });
+    let stdout_handle = child
+        .stdout
+        .take()
+        .map(|out| thread::spawn(move || read_capped(out, 1_048_576)));
+    let stderr_handle = child
+        .stderr
+        .take()
+        .map(|err| thread::spawn(move || read_capped(err, 2000)));
 
     let status = if let Some(limit_s) = timeout_s {
         let (tx, rx) = mpsc::channel();
@@ -778,7 +817,11 @@ fn run_shell_once(
     Ok((status.code().unwrap_or(1), wall_ms, stdout, stderr))
 }
 
-pub fn run_setup_command(setup: &str, cwd: &Path, timeout_s: Option<f64>) -> Result<(), BenchError> {
+pub fn run_setup_command(
+    setup: &str,
+    cwd: &Path,
+    timeout_s: Option<f64>,
+) -> Result<(), BenchError> {
     let cwd_str = cwd.to_string_lossy().to_string();
     let (rc, _, _, stderr) = run_shell_once(setup, Some(&cwd_str), timeout_s, None, false)?;
     if rc != 0 {
@@ -1034,7 +1077,13 @@ pub fn run_interleaved(
 
     for _ in 0..warmup {
         for (idx, (_, cmd, opts)) in entries.iter().enumerate() {
-            let _ = execute_single_sample(cmd, opts, compiled[idx].as_ref(), true, &mut warned_size[idx])?;
+            let _ = execute_single_sample(
+                cmd,
+                opts,
+                compiled[idx].as_ref(),
+                true,
+                &mut warned_size[idx],
+            )?;
         }
     }
     let mut per_entry: Vec<Vec<SampleRecord>> = vec![Vec::new(); entries.len()];

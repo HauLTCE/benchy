@@ -234,7 +234,12 @@ pub fn format_doctor_terminal(d: &DoctorReport) -> String {
     )];
     for c in &d.checks {
         if c.advice.is_empty() {
-            lines.push(format!("  [{}] {}: {}", c.status.to_uppercase(), c.name, c.value));
+            lines.push(format!(
+                "  [{}] {}: {}",
+                c.status.to_uppercase(),
+                c.name,
+                c.value
+            ));
         } else {
             lines.push(format!(
                 "  [{}] {}: {} — {}",
@@ -284,7 +289,10 @@ pub fn format_run_terminal(res: &BenchmarkResult) -> String {
         ));
     }
     if res.failed_runs > 0 {
-        lines.push(format!("  Failed  : {} run(s) exited non-zero", res.failed_runs));
+        lines.push(format!(
+            "  Failed  : {} run(s) exited non-zero",
+            res.failed_runs
+        ));
     }
     if st.bimodal {
         lines.push("  Warning : Bimodal distribution detected.".to_string());
@@ -318,7 +326,10 @@ pub fn format_run_markdown(res: &BenchmarkResult) -> String {
         format!("| CV (%) | {:.2}% |", st.cv_pct),
     ];
     if let (Some(ops), Some(ns)) = (res.ops_per_sec, res.ns_per_op) {
-        rows.push(format!("| Throughput | {:.2} ops/s ({:.2} ns/op) |", ops, ns));
+        rows.push(format!(
+            "| Throughput | {:.2} ops/s ({:.2} ns/op) |",
+            ops, ns
+        ));
     }
     if let Some(sz) = res.tracked_size_bytes {
         rows.push(format!("| Tracked Size | {} bytes |", sz));
@@ -378,7 +389,10 @@ pub fn format_compare_markdown(p: &ComparePayload, collapsible: bool) -> String 
             "| p50 (ms) | {:.3} | {:.3} | {:+.2}% |",
             b.stats.p50_ms, c.stats.p50_ms, cmp.p50_delta_pct
         ),
-        format!("| p95 (ms) | {:.3} | {:.3} | - |", b.stats.p95_ms, c.stats.p95_ms),
+        format!(
+            "| p95 (ms) | {:.3} | {:.3} | - |",
+            b.stats.p95_ms, c.stats.p95_ms
+        ),
         format!("| Welch p-value | - | - | {:.6} |", cmp.welch_p),
         format!("| Mann-Whitney p | - | - | {:.6} |", cmp.mann_whitney_p),
         format!("| Effect size (d) | - | - | {:.3} |", cmp.effect_size_d),
@@ -395,7 +409,10 @@ pub fn format_compare_markdown(p: &ComparePayload, collapsible: bool) -> String 
         cmp.verdict, cmp.delta_pct, cmp.speedup, cmp.reason
     );
     if collapsible {
-        format!("<details>\n<summary>{}</summary>\n\n{}\n</details>", header, table)
+        format!(
+            "<details>\n<summary>{}</summary>\n\n{}\n</details>",
+            header, table
+        )
     } else {
         format!("{}\n\n{}", header, table)
     }
@@ -447,7 +464,10 @@ pub fn format_diff_markdown(
     );
     let body = rows.join("\n");
     if collapsible {
-        format!("<details>\n<summary>{}</summary>\n\n{}\n</details>", header, body)
+        format!(
+            "<details>\n<summary>{}</summary>\n\n{}\n</details>",
+            header, body
+        )
     } else {
         format!("{}\n\n{}", header, body)
     }
@@ -483,7 +503,11 @@ pub fn render_svg_badge(label: &str, delta_pct: f64, verdict: &str) -> String {
     } else {
         label.to_string()
     };
-    let safe_delta = if delta_pct.is_finite() { delta_pct } else { 0.0 };
+    let safe_delta = if delta_pct.is_finite() {
+        delta_pct
+    } else {
+        0.0
+    };
     let right_text = format!("{:+.1}% {}", safe_delta, verdict);
     let left_w = (clean_label.chars().count() * 7 + 16).max(68);
     let right_w = (right_text.chars().count() * 7 + 16).max(92);
@@ -546,7 +570,11 @@ pub fn sparkline(values: &[f64]) -> String {
         .collect()
 }
 
-pub fn append_history(path: &Path, res: &BenchmarkResult, git_sha: Option<&str>) -> Result<(), String> {
+pub fn append_history(
+    path: &Path,
+    res: &BenchmarkResult,
+    git_sha: Option<&str>,
+) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent).map_err(|e| format!("History dir error: {}", e))?;

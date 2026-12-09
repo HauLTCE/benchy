@@ -126,7 +126,13 @@ pub fn run_doctor() -> DoctorReport {
 
     // 3. Debug environment variables (check non-empty)
     let mut debug_flags = Vec::new();
-    for var in ["PYTHONDEBUG", "PYTHONDEVMODE", "DEBUG", "RUST_LOG", "NODE_OPTIONS"] {
+    for var in [
+        "PYTHONDEBUG",
+        "PYTHONDEVMODE",
+        "DEBUG",
+        "RUST_LOG",
+        "NODE_OPTIONS",
+    ] {
         if let Ok(val) = env::var(var) {
             if !val.trim().is_empty() {
                 debug_flags.push(var.to_string());

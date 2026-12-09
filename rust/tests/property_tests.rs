@@ -14,12 +14,14 @@ mod runner;
 mod stats;
 
 use json::parse_json;
-use reporter::{export_csv, format_compare_markdown, format_run_markdown, render_svg_badge, sparkline};
+use reporter::{
+    export_csv, format_compare_markdown, format_run_markdown, render_svg_badge, sparkline,
+};
 use runner::{validate_metric_regex, SimpleRegex};
 use stats::{
-    compare_samples, detect_bimodality, detect_outliers, estimate_complexity, mann_whitney_u,
-    mean, percentile, round_half_away, sample_variance, summarize, welch_t_test, GateConfig,
-    SPEEDUP_CAP, ZERO_BASE_DELTA_CAP,
+    compare_samples, detect_bimodality, detect_outliers, estimate_complexity, mann_whitney_u, mean,
+    percentile, round_half_away, sample_variance, summarize, welch_t_test, GateConfig, SPEEDUP_CAP,
+    ZERO_BASE_DELTA_CAP,
 };
 
 macro_rules! round_tests {
@@ -278,7 +280,11 @@ regex_tests!(
 #[test]
 fn test_regex_invalid_patterns() {
     for bad in ["[abc", "(abc", "*abc", "+abc", "?abc", "abc\\"] {
-        assert!(validate_metric_regex(bad).is_err(), "should reject: {}", bad);
+        assert!(
+            validate_metric_regex(bad).is_err(),
+            "should reject: {}",
+            bad
+        );
     }
 }
 

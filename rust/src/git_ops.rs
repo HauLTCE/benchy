@@ -126,7 +126,10 @@ impl WorktreeGuard {
     fn add_worktree(&mut self, name: &str, sha: &str) -> Result<PathBuf, BenchError> {
         let wt = self.base_tmp.join(name);
         let wt_str = wt.to_string_lossy().to_string();
-        git(&["worktree", "add", "--detach", &wt_str, sha], &self.repo_root)?;
+        git(
+            &["worktree", "add", "--detach", &wt_str, sha],
+            &self.repo_root,
+        )?;
         self.created.push(wt.clone());
         Ok(wt)
     }
@@ -281,7 +284,10 @@ pub fn bisect_performance(
     let good_sha = resolve_ref(&repo_root, good_ref)?;
     let bad_sha = resolve_ref(&repo_root, bad_ref)?;
 
-    if !git_ok(&["merge-base", "--is-ancestor", &good_sha, &bad_sha], &repo_root) {
+    if !git_ok(
+        &["merge-base", "--is-ancestor", &good_sha, &bad_sha],
+        &repo_root,
+    ) {
         return Err(BenchError::Config(format!(
             "'{}' ({}) is not an ancestor of '{}' ({}).",
             good_ref,
@@ -292,9 +298,15 @@ pub fn bisect_performance(
     }
 
     let range = format!("{}..{}", good_sha, bad_sha);
-    let mut out = git(&["rev-list", "--first-parent", "--reverse", &range], &repo_root)?;
+    let mut out = git(
+        &["rev-list", "--first-parent", "--reverse", &range],
+        &repo_root,
+    )?;
     if out.is_empty() {
-        out = git(&["rev-list", "--reverse", "--ancestry-path", &range], &repo_root)?;
+        out = git(
+            &["rev-list", "--reverse", "--ancestry-path", &range],
+            &repo_root,
+        )?;
     }
     if out.is_empty() {
         out = git(&["rev-list", "--reverse", &range], &repo_root)?;
@@ -370,7 +382,15 @@ pub fn bisect_performance(
             let mut retry_opts = opts.clone();
             retry_opts.runs = (opts.runs * 2).max(10);
             res = compare_prepared_worktrees(
-                &run_good, &run_mid, &good_sha, mid_sha, &good_sha, mid_sha, command, &retry_opts, gate,
+                &run_good,
+                &run_mid,
+                &good_sha,
+                mid_sha,
+                &good_sha,
+                mid_sha,
+                command,
+                &retry_opts,
+                gate,
             )?;
         }
         guard.remove_worktree(&wt_mid);
@@ -413,7 +433,15 @@ pub fn bisect_performance(
         run_setup_command(setup, &run_culprit, opts.timeout_s)?;
     }
     let final_cmp = compare_prepared_worktrees(
-        &run_prev, &run_culprit, &prev, &culprit, &prev, &culprit, command, opts, gate,
+        &run_prev,
+        &run_culprit,
+        &prev,
+        &culprit,
+        &prev,
+        &culprit,
+        command,
+        opts,
+        gate,
     )?;
 
     Ok(BisectPayload {
@@ -450,7 +478,10 @@ pub fn run_demo(runs: usize, warmup: usize) -> Result<ComparePayload, BenchError
         git(&["checkout", "-b", "regressed"], &tmp)?;
         fs::write(&delay_file, "40\n").map_err(|e| BenchError::Config(e.to_string()))?;
         git(&["add", "delay.txt"], &tmp)?;
-        git(&["commit", "--no-gpg-sign", "-m", "accidental slowdown"], &tmp)?;
+        git(
+            &["commit", "--no-gpg-sign", "-m", "accidental slowdown"],
+            &tmp,
+        )?;
 
         let opts = RunOptions {
             runs,

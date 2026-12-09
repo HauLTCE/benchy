@@ -12,7 +12,12 @@ fn make_tmp_dir(tag: &str) -> std::path::PathBuf {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let dir = std::env::temp_dir().join(format!("benchy-rust-it-{}-{}-{}", tag, std::process::id(), nanos));
+    let dir = std::env::temp_dir().join(format!(
+        "benchy-rust-it-{}-{}-{}",
+        tag,
+        std::process::id(),
+        nanos
+    ));
     fs::create_dir_all(&dir).unwrap();
     dir
 }
@@ -71,7 +76,12 @@ fn test_integration_run_check_suite_and_exports() {
         ])
         .output()
         .unwrap();
-    assert_eq!(out.status.code(), Some(0), "stderr: {}", String::from_utf8_lossy(&out.stderr));
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("\"mode\":\"run\""));
     assert!(stdout.contains("\"tracked_size_bytes\":512"));
@@ -81,7 +91,9 @@ fn test_integration_run_check_suite_and_exports() {
     assert!(csv.contains("'=evil<tag>"));
     let svg = fs::read_to_string(&badge_path).unwrap();
     assert!(svg.contains("&lt;tag&gt;") && !svg.contains("<tag>"));
-    assert!(fs::read_to_string(&hist_path).unwrap().contains("=evil<tag>"));
+    assert!(fs::read_to_string(&hist_path)
+        .unwrap()
+        .contains("=evil<tag>"));
 
     // check against saved baseline
     let chk = Command::new(benchy_bin())
@@ -136,7 +148,10 @@ fn test_integration_git_compare_bisect_and_demo() {
         fs::write(tmp.join("delay.txt"), format!("{}\n", ms)).unwrap();
         fs::write(tmp.join("step.txt"), format!("{}\n", idx)).unwrap();
         git(&["add", "."], &tmp);
-        git(&["commit", "--no-gpg-sign", "-m", &format!("step {}", idx)], &tmp);
+        git(
+            &["commit", "--no-gpg-sign", "-m", &format!("step {}", idx)],
+            &tmp,
+        );
         shas.push(git(&["rev-parse", "HEAD"], &tmp));
     }
 
@@ -187,7 +202,12 @@ fn test_integration_git_compare_bisect_and_demo() {
         ])
         .output()
         .unwrap();
-    assert_eq!(bi.status.code(), Some(0), "stderr: {}", String::from_utf8_lossy(&bi.stderr));
+    assert_eq!(
+        bi.status.code(),
+        Some(0),
+        "stderr: {}",
+        String::from_utf8_lossy(&bi.stderr)
+    );
     let bi_out = String::from_utf8_lossy(&bi.stdout);
     assert!(bi_out.contains(&format!("\"first_bad_commit\":\"{}\"", shas[2])));
     assert!(bi_out.contains("\"steps\":["));

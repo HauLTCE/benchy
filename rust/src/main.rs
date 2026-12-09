@@ -148,7 +148,12 @@ fn has_bool(p: &ParsedArgs, name: &str) -> bool {
     p.bools.iter().any(|b| b == name)
 }
 
-fn parse_usize_flag(p: &ParsedArgs, name: &str, default: usize, min: usize) -> Result<usize, String> {
+fn parse_usize_flag(
+    p: &ParsedArgs,
+    name: &str,
+    default: usize,
+    min: usize,
+) -> Result<usize, String> {
     match p.flags.get(name) {
         None => Ok(default),
         Some(raw) => {
@@ -246,7 +251,11 @@ fn parse_f64_opt_flag(
 }
 
 fn validate_format(p: &ParsedArgs, allowed: &[&str]) -> Result<String, String> {
-    let fmt = p.flags.get("format").map(|s| s.as_str()).unwrap_or("terminal");
+    let fmt = p
+        .flags
+        .get("format")
+        .map(|s| s.as_str())
+        .unwrap_or("terminal");
     if !allowed.contains(&fmt) {
         return Err(format!(
             "Invalid --format '{}'. Allowed: {}",
@@ -257,7 +266,11 @@ fn validate_format(p: &ParsedArgs, allowed: &[&str]) -> Result<String, String> {
     Ok(fmt.to_string())
 }
 
-fn build_opts(p: &ParsedArgs, default_runs: usize, default_warmup: usize) -> Result<RunOptions, String> {
+fn build_opts(
+    p: &ParsedArgs,
+    default_runs: usize,
+    default_warmup: usize,
+) -> Result<RunOptions, String> {
     let stdin_bytes = match p.flags.get("stdin") {
         Some(path) => {
             Some(fs::read(path).map_err(|e| format!("Stdin file error '{}': {}", path, e))?)
@@ -312,8 +325,9 @@ fn write_output_file(path: &str, content: &str, kind: &str) -> Result<(), String
     let p = Path::new(path);
     if let Some(parent) = p.parent() {
         if !parent.as_os_str().is_empty() {
-            fs::create_dir_all(parent)
-                .map_err(|e| format!("Failed to create directory for {} '{}': {}", kind, path, e))?;
+            fs::create_dir_all(parent).map_err(|e| {
+                format!("Failed to create directory for {} '{}': {}", kind, path, e)
+            })?;
         }
     }
     fs::write(p, content).map_err(|e| format!("Failed to write {} '{}': {}", kind, path, e))
@@ -359,30 +373,46 @@ fn print_help(sub: Option<&str>) {
             println!("Usage: benchy run --cmd <command> [options]");
             println!("Options: --runs N --warmup N --label NAME --param K=v1,v2 --timeout S --prepare CMD");
             println!("         --stdin FILE --ops N --metric-regex RE --track-size PATH --auto --max-runs N");
-            println!("         --target-ci PCT --ignore-failure --save-baseline FILE --history FILE");
-            println!("         --export-csv FILE --badge FILE --format terminal|json|markdown --json");
+            println!(
+                "         --target-ci PCT --ignore-failure --save-baseline FILE --history FILE"
+            );
+            println!(
+                "         --export-csv FILE --badge FILE --format terminal|json|markdown --json"
+            );
         }
         Some("compare") => {
             println!("Usage: benchy compare <refA> <refB> --cmd <command> [options]");
-            println!("Options: --repo DIR --setup CMD --runs N --warmup N --threshold PCT --alpha A");
+            println!(
+                "Options: --repo DIR --setup CMD --runs N --warmup N --threshold PCT --alpha A"
+            );
             println!("         --expect-faster PCT --max-mem-increase PCT --max-size-increase PCT");
             println!("         --track-size PATH --auto --export-csv FILE --badge FILE --format terminal|json|markdown|pr --json");
         }
         Some("diff") => {
-            println!("Usage: benchy diff --cmd [label=]cmd1 --cmd [label=]cmd2 [--cmd ...] [options]");
+            println!(
+                "Usage: benchy diff --cmd [label=]cmd1 --cmd [label=]cmd2 [--cmd ...] [options]"
+            );
             println!("Options: --runs N --warmup N --threshold PCT --alpha A --expect-faster PCT");
-            println!("         --export-csv FILE --badge FILE --format terminal|json|markdown|pr --json");
+            println!(
+                "         --export-csv FILE --badge FILE --format terminal|json|markdown|pr --json"
+            );
         }
         Some("bisect") => {
             println!("Usage: benchy bisect <goodRef> <badRef> --cmd <command> [options]");
-            println!("Options: --repo DIR --setup CMD --runs N --warmup N --threshold PCT --alpha A");
-            println!("         --max-mem-increase PCT --max-size-increase PCT --track-size PATH --json");
+            println!(
+                "Options: --repo DIR --setup CMD --runs N --warmup N --threshold PCT --alpha A"
+            );
+            println!(
+                "         --max-mem-increase PCT --max-size-increase PCT --track-size PATH --json"
+            );
         }
         Some("check") => {
             println!("Usage: benchy check --baseline <file.json> --cmd <command> [options]");
             println!("Options: --runs N --warmup N --threshold PCT --alpha A --expect-faster PCT");
             println!("         --max-mem-increase PCT --max-size-increase PCT --track-size PATH");
-            println!("         --export-csv FILE --badge FILE --format terminal|json|markdown|pr --json");
+            println!(
+                "         --export-csv FILE --badge FILE --format terminal|json|markdown|pr --json"
+            );
         }
         Some("suite") => {
             println!("Usage: benchy suite [config.json] [--config config.json] [options]");
@@ -405,7 +435,8 @@ fn print_help(sub: Option<&str>) {
 fn load_baseline_json(path: &str) -> Result<BenchmarkResult, String> {
     let raw = fs::read_to_string(path)
         .map_err(|e| format!("Failed to read baseline '{}': {}", path, e))?;
-    let val = parse_json(&raw).map_err(|e| format!("Invalid JSON in baseline '{}': {}", path, e))?;
+    let val =
+        parse_json(&raw).map_err(|e| format!("Invalid JSON in baseline '{}': {}", path, e))?;
     let samples_arr = val
         .get("samples_ms")
         .and_then(|v| v.as_array())
@@ -434,10 +465,7 @@ fn load_baseline_json(path: &str) -> Result<BenchmarkResult, String> {
     let tracked_size_bytes = val.get("tracked_size_bytes").and_then(|v| v.as_u64());
     let ops_per_sec = val.get("ops_per_sec").and_then(|v| v.as_f64());
     let ns_per_op = val.get("ns_per_op").and_then(|v| v.as_f64());
-    let failed_runs = val
-        .get("failed_runs")
-        .and_then(|v| v.as_u64())
-        .unwrap_or(0) as usize;
+    let failed_runs = val.get("failed_runs").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
 
     Ok(BenchmarkResult {
         label,
@@ -460,14 +488,20 @@ fn run_suite_cmd(config_path: &str, use_json: bool) -> i32 {
     let raw = match fs::read_to_string(config_path) {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("benchy error: Failed to read suite config '{}': {}", config_path, e);
+            eprintln!(
+                "benchy error: Failed to read suite config '{}': {}",
+                config_path, e
+            );
             return 2;
         }
     };
     let val = match parse_json(&raw) {
         Ok(v) => v,
         Err(e) => {
-            eprintln!("benchy error: Invalid JSON in suite config '{}': {}", config_path, e);
+            eprintln!(
+                "benchy error: Invalid JSON in suite config '{}': {}",
+                config_path, e
+            );
             return 2;
         }
     };
@@ -528,8 +562,14 @@ fn run_suite_cmd(config_path: &str, use_json: bool) -> i32 {
             runs,
             warmup,
             timeout_s: obj.get("timeout").and_then(|v| v.as_f64()),
-            cwd: obj.get("cwd").and_then(|v| v.as_str()).map(|s| s.to_string()),
-            prepare: obj.get("prepare").and_then(|v| v.as_str()).map(|s| s.to_string()),
+            cwd: obj
+                .get("cwd")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string()),
+            prepare: obj
+                .get("prepare")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string()),
             stdin_bytes: None,
             ignore_failure: obj
                 .get("ignore_failure")
@@ -545,10 +585,7 @@ fn run_suite_cmd(config_path: &str, use_json: bool) -> i32 {
                 .and_then(|v| v.as_str())
                 .map(|s| s.to_string()),
             auto: obj.get("auto").and_then(|v| v.as_bool()).unwrap_or(false),
-            max_runs: obj
-                .get("max_runs")
-                .and_then(|v| v.as_u64())
-                .unwrap_or(40) as usize,
+            max_runs: obj.get("max_runs").and_then(|v| v.as_u64()).unwrap_or(40) as usize,
             target_ci_pct: obj.get("target_ci").and_then(|v| v.as_f64()).unwrap_or(3.0),
         };
         match run_benchmark(&name, &cmd, &opts) {
@@ -595,7 +632,11 @@ fn run_suite_cmd(config_path: &str, use_json: bool) -> i32 {
             println!("{}", line);
         }
     }
-    if passed { 0 } else { 1 }
+    if passed {
+        0
+    } else {
+        1
+    }
 }
 
 fn run_cli(argv: &[String]) -> i32 {
@@ -720,7 +761,11 @@ fn run_cli(argv: &[String]) -> i32 {
                     return 2;
                 }
             };
-            let label = parsed.flags.get("label").map(|s| s.as_str()).unwrap_or("run");
+            let label = parsed
+                .flags
+                .get("label")
+                .map(|s| s.as_str())
+                .unwrap_or("run");
             let git_sha = current_git_sha(Path::new("."));
 
             if let Some(param) = parsed.flags.get("param") {
@@ -740,7 +785,9 @@ fn run_cli(argv: &[String]) -> i32 {
                     .filter(|s| !s.is_empty())
                     .collect();
                 if key.is_empty() || vals.len() < 2 {
-                    eprintln!("benchy error: --param must look like name=v1,v2,v3 (at least 2 values)");
+                    eprintln!(
+                        "benchy error: --param must look like name=v1,v2,v3 (at least 2 values)"
+                    );
                     return 2;
                 }
                 let placeholder = format!("{{{}}}", key);
@@ -848,13 +895,18 @@ fn run_cli(argv: &[String]) -> i32 {
                         }
                     }
                     if let Some(hist_path) = parsed.flags.get("history") {
-                        if let Err(e) = append_history(Path::new(hist_path), &res, git_sha.as_deref()) {
+                        if let Err(e) =
+                            append_history(Path::new(hist_path), &res, git_sha.as_deref())
+                        {
                             eprintln!("benchy error: {}", e);
                             return 2;
                         }
                     }
                     if use_json {
-                        println!("{}", result_to_json(&res, Some("run"), git_sha.as_deref(), None));
+                        println!(
+                            "{}",
+                            result_to_json(&res, Some("run"), git_sha.as_deref(), None)
+                        );
                     } else if fmt == "markdown" {
                         println!("{}", format_run_markdown(&res));
                     } else {
@@ -1126,12 +1178,13 @@ fn run_cli(argv: &[String]) -> i32 {
                             candidate_size_bytes: results[i].tracked_size_bytes,
                             ..gate.clone()
                         };
-                        let cmp =
-                            compare_samples(&results[0].samples_ms, &results[i].samples_ms, &pair_gate);
-                        comparisons.push((
-                            format!("{} vs {}", results[0].label, results[i].label),
-                            cmp,
-                        ));
+                        let cmp = compare_samples(
+                            &results[0].samples_ms,
+                            &results[i].samples_ms,
+                            &pair_gate,
+                        );
+                        comparisons
+                            .push((format!("{} vs {}", results[0].label, results[i].label), cmp));
                     }
                     let primary = &comparisons[0].1;
                     let any_failed = comparisons.iter().any(|(_, c)| {
@@ -1199,7 +1252,11 @@ fn run_cli(argv: &[String]) -> i32 {
                     } else {
                         println!("{}", format_diff_terminal(&results, &comparisons));
                     }
-                    if any_failed { 1 } else { 0 }
+                    if any_failed {
+                        1
+                    } else {
+                        0
+                    }
                 }
                 Err(e) => {
                     eprintln!("benchy benchmark failure: {}", e);
@@ -1305,19 +1362,39 @@ mod tests {
     #[test]
     fn test_cli_unknown_flag_and_validation() {
         assert_eq!(
-            run_cli(&["run".to_string(), "--cmd".to_string(), "true".to_string(), "--bogus".to_string()]),
+            run_cli(&[
+                "run".to_string(),
+                "--cmd".to_string(),
+                "true".to_string(),
+                "--bogus".to_string()
+            ]),
             2
         );
         assert_eq!(
-            run_cli(&["run".to_string(), "--cmd".to_string(), "true".to_string(), "--runs=0".to_string()]),
+            run_cli(&[
+                "run".to_string(),
+                "--cmd".to_string(),
+                "true".to_string(),
+                "--runs=0".to_string()
+            ]),
             2
         );
         assert_eq!(
-            run_cli(&["run".to_string(), "--cmd".to_string(), "true".to_string(), "--timeout=-1".to_string()]),
+            run_cli(&[
+                "run".to_string(),
+                "--cmd".to_string(),
+                "true".to_string(),
+                "--timeout=-1".to_string()
+            ]),
             2
         );
         assert_eq!(
-            run_cli(&["run".to_string(), "--cmd".to_string(), "true".to_string(), "--format=xml".to_string()]),
+            run_cli(&[
+                "run".to_string(),
+                "--cmd".to_string(),
+                "true".to_string(),
+                "--format=xml".to_string()
+            ]),
             2
         );
     }
@@ -1345,9 +1422,18 @@ mod tests {
 
     #[test]
     fn test_diff_label_heuristic() {
-        assert_eq!(parse_diff_cmd("fast=echo hi", 0), ("fast".to_string(), "echo hi".to_string()));
-        assert_eq!(parse_diff_cmd("FOO=1 echo hi", 0), ("cmd1".to_string(), "FOO=1 echo hi".to_string()));
-        assert_eq!(parse_diff_cmd("v1.2-a=echo hi", 1), ("v1.2-a".to_string(), "echo hi".to_string()));
+        assert_eq!(
+            parse_diff_cmd("fast=echo hi", 0),
+            ("fast".to_string(), "echo hi".to_string())
+        );
+        assert_eq!(
+            parse_diff_cmd("FOO=1 echo hi", 0),
+            ("cmd1".to_string(), "FOO=1 echo hi".to_string())
+        );
+        assert_eq!(
+            parse_diff_cmd("v1.2-a=echo hi", 1),
+            ("v1.2-a".to_string(), "echo hi".to_string())
+        );
     }
 
     #[test]
