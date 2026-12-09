@@ -1,11 +1,11 @@
 # benchy
 
-[CI](https://github.com/HauLTCE/benchy/actions/workflows/ci.yml)
-[Quality \& Coverage](https://github.com/HauLTCE/benchy/actions/workflows/quality.yml)
-[PyPI version](https://pypi.org/project/benchy-dev/)
-[npm version](https://www.npmjs.com/package/benchy-dev)
-[Crates.io](https://crates.io/crates/benchy-dev)
-[LICENSE](LICENSE)
+[![CI](https://github.com/HauLTCE/benchy/actions/workflows/ci.yml/badge.svg)](https://github.com/HauLTCE/benchy/actions/workflows/ci.yml)
+[![Quality & Coverage](https://github.com/HauLTCE/benchy/actions/workflows/quality.yml/badge.svg)](https://github.com/HauLTCE/benchy/actions/workflows/quality.yml)
+[![PyPI version](https://img.shields.io/pypi/v/benchy-dev.svg)](https://pypi.org/project/benchy-dev/)
+[![npm version](https://img.shields.io/npm/v/benchy-dev.svg)](https://www.npmjs.com/package/benchy-dev)
+[![Crates.io](https://img.shields.io/crates/v/benchy-dev.svg)](https://crates.io/crates/benchy-dev)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Timing a refactor by hand usually means running a command twice, eyeballing two noisy numbers, and hoping a background process didn't skew the result. Comparing two branches is worse: you have to stash your uncommitted work, check out `main`, rebuild, run, switch back, and hope nothing drifted in between.
 
