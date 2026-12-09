@@ -11,6 +11,7 @@ adds a small constant shell-startup overhead to every timing sample.
 
 from __future__ import annotations
 
+import contextlib
 import math
 import os
 import platform
@@ -189,10 +190,8 @@ def _run_shell_posix(
         except BrokenPipeError:
             pass
         finally:
-            try:
+            with contextlib.suppress(OSError):
                 stream.close()
-            except OSError:
-                pass
 
     threads: list[threading.Thread] = []
     if stdin_bytes is not None and proc.stdin is not None:

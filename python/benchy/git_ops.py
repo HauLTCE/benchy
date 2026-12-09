@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -48,10 +48,7 @@ def resolve_ref(repo_root: Path, ref: str) -> str:
 
 def _has_git_ancestor(cwd: str | Path) -> bool:
     cur = Path(cwd).resolve()
-    for parent in (cur, *cur.parents):
-        if (parent / ".git").exists():
-            return True
-    return False
+    return any((parent / ".git").exists() for parent in (cur, *cur.parents))
 
 
 def get_current_sha(cwd: str | Path) -> str | None:
@@ -105,7 +102,7 @@ def temporary_worktrees(repo_root: Path, refs: list[str]) -> Iterator[list[tuple
             return
         cleaned = True
         for wt_path in reversed(created):
-            try:
+            with suppress(FileNotFoundError):
                 subprocess.run(
                     ["git", "worktree", "remove", "--force", str(wt_path)],
                     cwd=str(repo_root),
@@ -113,8 +110,6 @@ def temporary_worktrees(repo_root: Path, refs: list[str]) -> Iterator[list[tuple
                     stderr=subprocess.DEVNULL,
                     check=False,
                 )
-            except FileNotFoundError:
-                pass
         shutil.rmtree(base_tmp, ignore_errors=True)
 
     prev_sigint = signal.getsignal(signal.SIGINT)

@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 import json
-import os
 import math
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+from benchy.cli import _parse_diff_cmd
 from benchy.cli import main as cli_main
 from benchy.reporter import (
     export_csv,
@@ -161,6 +162,12 @@ class TestReporterAndCliRegressions(unittest.TestCase):
         self.assertEqual(cli_main(["run", "--cmd", f'"{py}" -c "pass"', "--param", "n=1,2;id"]), 2)
 
         # Ensure FOO=1 command is NOT split as label="FOO"
+        self.assertEqual(_parse_diff_cmd("FOO=1 echo hi", 0), ("cmd1", "FOO=1 echo hi"))
+        env_cmd = (
+            f'set FOO=1 && "{py}" -c "pass"'
+            if os.name == "nt"
+            else f'FOO=1 "{py}" -c "pass"'
+        )
         with tempfile.TemporaryDirectory() as td:
             p = subprocess.run(
                 [
@@ -169,7 +176,7 @@ class TestReporterAndCliRegressions(unittest.TestCase):
                     "benchy",
                     "diff",
                     "--cmd",
-                    f'FOO=1 "{py}" -c "pass"',
+                    env_cmd,
                     "--cmd",
                     f'fast="{py}" -c "pass"',
                     "--runs",

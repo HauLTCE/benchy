@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from benchy.cli import _parse_diff_cmd, main as cli_main
+from benchy.cli import _parse_diff_cmd
+from benchy.cli import main as cli_main
 from benchy.reporter import (
     export_csv,
     format_compare_markdown,

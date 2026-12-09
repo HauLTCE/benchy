@@ -14,8 +14,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test test/*.test.js",
-    "check": "node --check bin/benchy.js && node --check src/stats.js && node --check src/runner.js && node --check src/git.js && node --check src/doctor.js && node --check src/reporter.js && node --check src/cli.js && node --check test/benchy.test.js"
+    "test": "node --test test/benchy.test.js test/fuzz_properties.test.js",
+    "check": "node --check bin/benchy.js && node --check src/stats.js && node --check src/runner.js && node --check src/git.js && node --check src/doctor.js && node --check src/reporter.js && node --check src/cli.js && node --check test/benchy.test.js && node --check test/fuzz_properties.test.js"
   },
   "engines": {
     "node": ">=18.0.0"

@@ -236,11 +236,15 @@ test("cli: doctor, run, check, diff, suite, param, demo, timeout, and validation
     assert.equal(chkRes.status, 0, chkRes.stderr);
     assert.equal(JSON.parse(chkRes.stdout).mode, "check");
 
+    const envCmd =
+      process.platform === "win32"
+        ? `set FOO=1 && "${process.execPath}" -e "1"`
+        : `FOO=1 "${process.execPath}" -e "1"`;
     const diffRes = runBin(
       [
         "diff",
         "--cmd",
-        `FOO=1 "${process.execPath}" -e "1"`,
+        envCmd,
         "--cmd",
         `second="${process.execPath}" -e "1"`,
         "--runs",

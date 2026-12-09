@@ -14,6 +14,8 @@ use crate::stats::{mean, round_half_away, sample_variance, summarize, SummarySta
 
 #[cfg(unix)]
 use std::os::unix::process::CommandExt;
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
 
 #[cfg(unix)]
 extern "C" {
@@ -613,11 +615,14 @@ fn spawn_shell(
     has_stdin: bool,
     capture_stdout: bool,
 ) -> Command {
-    let mut cmd = if cfg!(windows) {
+    #[cfg(windows)]
+    let mut cmd = {
         let mut c = Command::new("cmd");
-        c.arg("/C").arg(command);
+        c.arg("/S").arg("/C").raw_arg(format!("\"{}\"", command));
         c
-    } else {
+    };
+    #[cfg(not(windows))]
+    let mut cmd = {
         let mut c = Command::new("sh");
         c.arg("-c").arg(command);
         c
