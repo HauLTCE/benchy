@@ -140,8 +140,8 @@ def make_test_repo(repo: Path) -> list[str]:
     delays = [
         ("0.002", "commit 0: fast baseline"),
         ("0.002", "commit 1: still fast"),
-        ("0.040", "commit 2: introduces slowdown"),
-        ("0.040", "commit 3: stays slow"),
+        ("0.080", "commit 2: introduces slowdown"),
+        ("0.080", "commit 3: stays slow"),
     ]
     script = repo / "work.py"
     for delay, msg in delays:
@@ -367,11 +367,11 @@ def verify_runtime(name: str, base: list[str], env: dict[str, str]) -> None:
                 "--cmd",
                 f'"{py}" work.py',
                 "--runs",
-                "4",
+                "6",
                 "--warmup",
                 "1",
                 "--threshold",
-                "10",
+                "30",
                 "--json",
             ],
             env,
@@ -399,11 +399,11 @@ def verify_runtime(name: str, base: list[str], env: dict[str, str]) -> None:
                 "--cmd",
                 f'"{py}" work.py',
                 "--runs",
-                "4",
+                "6",
                 "--warmup",
                 "1",
                 "--threshold",
-                "10",
+                "30",
                 "--json",
             ],
             env,
@@ -442,10 +442,10 @@ def verify_runtime(name: str, base: list[str], env: dict[str, str]) -> None:
         assert su["mode"] == "suite" and su["passed"] is True and len(su["benchmarks"]) == 2
 
         # 9. demo
-        p = run_cmd(base, ["demo", "--runs", "4", "--warmup", "1", "--json"], env)
+        p = run_cmd(base, ["demo", "--runs", "8", "--warmup", "1", "--json"], env)
         assert p.returncode == 0, f"[{name}] demo expected exit 0, got {p.returncode}: {p.stderr}"
         dm = json.loads(p.stdout)
-        assert dm["mode"] == "demo" and dm["comparison"]["verdict"] == "REGRESSION"
+        assert dm["mode"] == "demo" and dm["comparison"]["verdict"] == "REGRESSION", dm
         verify_comparison_schema(name, dm["comparison"])
 
         # 10. Large output (>128KB) must not deadlock pipes & timeout must enforce

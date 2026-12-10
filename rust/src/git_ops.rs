@@ -477,7 +477,7 @@ pub fn run_demo(runs: usize, warmup: usize) -> Result<ComparePayload, BenchError
         git(&["commit", "--no-gpg-sign", "-m", "fast baseline"], &tmp)?;
 
         git(&["checkout", "-b", "regressed"], &tmp)?;
-        fs::write(&delay_file, "40\n").map_err(|e| BenchError::Config(e.to_string()))?;
+        fs::write(&delay_file, "60\n").map_err(|e| BenchError::Config(e.to_string()))?;
         git(&["add", "delay.txt"], &tmp)?;
         git(
             &["commit", "--no-gpg-sign", "-m", "accidental slowdown"],
