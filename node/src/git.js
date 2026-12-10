@@ -298,7 +298,7 @@ export function runDemo(runs = 8, warmup = 1) {
     git(["add", "work.js"], tmp);
     git(["commit", "--no-gpg-sign", "-m", "fast baseline"], tmp);
     git(["checkout", "-b", "regressed"], tmp);
-    fs.writeFileSync(script, "setTimeout(() => {}, 40);\n");
+    fs.writeFileSync(script, "setTimeout(() => {}, 60);\n");
     git(["add", "work.js"], tmp);
     git(["commit", "--no-gpg-sign", "-m", "accidental slowdown"], tmp);
     const cmd = `"${process.execPath}" work.js`;

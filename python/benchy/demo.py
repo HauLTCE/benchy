@@ -52,7 +52,7 @@ def run_demo(runs: int = 8, warmup: int = 1) -> dict[str, Any]:
 
         _git(["checkout", "-b", "regressed"], tmp)
         script.write_text(
-            "import time\ntime.sleep(0.040)\nprint('ok')\n",
+            "import time\ntime.sleep(0.060)\nprint('ok')\n",
             encoding="utf-8",
         )
         _git(["add", "work.py"], tmp)

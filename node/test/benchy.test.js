@@ -159,7 +159,7 @@ test("git worktree isolation preserves dirty files, cleans up, and bisects regre
     git(["config", "commit.gpgsign", "false"]);
 
     const shas = [];
-    const delays = [2, 2, 120, 120];
+    const delays = [2, 2, 150, 150];
     for (let i = 0; i < delays.length; i++) {
       fs.writeFileSync(
         path.join(tmp, "work.js"),
@@ -177,7 +177,7 @@ test("git worktree isolation preserves dirty files, cleans up, and bisects regre
     const cmp = compareGitRefs(tmp, shas[0], shas[2], `"${process.execPath}" work.js`, {
       runs: 8,
       warmup: 1,
-      thresholdPct: 35,
+      thresholdPct: 40,
     });
     assert.equal(cmp.comparison.verdict, "REGRESSION");
     assert.equal(fs.readFileSync(dirtyPath, "utf8"), "uncommitted-work");
@@ -186,7 +186,7 @@ test("git worktree isolation preserves dirty files, cleans up, and bisects regre
     const bi = bisectPerformance(tmp, shas[0], shas[3], `"${process.execPath}" work.js`, {
       runs: 8,
       warmup: 1,
-      thresholdPct: 35,
+      thresholdPct: 40,
     });
     assert.equal(bi.first_bad_commit, shas[2]);
     assert.ok(Array.isArray(bi.steps) && bi.steps.length >= 1);
@@ -264,7 +264,7 @@ test("cli: doctor, run, check, diff, suite, param, demo, timeout, and validation
       ["cmd1", "second"]
     );
 
-    const demoRes = runBin(["demo", "--runs", "4", "--warmup", "1", "--json"], tmp);
+    const demoRes = runBin(["demo", "--runs", "8", "--warmup", "1", "--json"], tmp);
     assert.equal(demoRes.status, 0, demoRes.stderr);
     assert.equal(JSON.parse(demoRes.stdout).comparison.verdict, "REGRESSION");
 

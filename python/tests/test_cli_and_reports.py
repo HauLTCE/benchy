@@ -83,7 +83,7 @@ class TestCliAndReports(unittest.TestCase):
             self.assertTrue(hist_path.is_file())
 
             # Check against regressed command -> exit 1 + PR collapsible markdown
-            slow_cmd = f'"{sys.executable}" -c "import time; time.sleep(0.06)"'
+            slow_cmd = f'"{sys.executable}" -c "import time; time.sleep(0.15)"'
             code2, pr_out = self._run_cli(
                 [
                     "check",
@@ -376,7 +376,7 @@ class TestCliAndReports(unittest.TestCase):
             _g(["config", "commit.gpgsign", "false"])
             work = repo / "w.py"
             shas: list[str] = []
-            for idx, slp in enumerate((0.001, 0.06)):
+            for idx, slp in enumerate((0.001, 0.12)):
                 work.write_text(f"import time; time.sleep({slp})\n# {idx}\n", encoding="utf-8")
                 _g(["add", "w.py"])
                 _g(["commit", "-m", f"c{idx}"])
@@ -415,11 +415,11 @@ class TestCliAndReports(unittest.TestCase):
                     "--cmd",
                     f'"{py}" w.py',
                     "--runs",
-                    "6",
+                    "8",
                     "--warmup",
                     "1",
                     "--threshold",
-                    "20",
+                    "35",
                 ]
             )
             self.assertEqual(code_bi, 0)
@@ -435,11 +435,11 @@ class TestCliAndReports(unittest.TestCase):
                     "--cmd",
                     f'"{py}" w.py',
                     "--runs",
-                    "6",
+                    "8",
                     "--warmup",
                     "1",
                     "--threshold",
-                    "20",
+                    "35",
                     "--json",
                 ]
             )

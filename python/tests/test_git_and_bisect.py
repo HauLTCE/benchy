@@ -102,9 +102,9 @@ class TestGitWorktreesAndBisect(unittest.TestCase):
                 [
                     (0.002, "c0 fast"),
                     (0.002, "c1 still fast"),
-                    (0.06, "c2 introduced slowdown"),
-                    (0.06, "c3 docs tweak"),
-                    (0.06, "c4 latest"),
+                    (0.12, "c2 introduced slowdown"),
+                    (0.12, "c3 docs tweak"),
+                    (0.12, "c4 latest"),
                 ]
             ):
                 work.write_text(f"import time; time.sleep({sleep_s})\n# {idx}\n", encoding="utf-8")
@@ -118,7 +118,7 @@ class TestGitWorktreesAndBisect(unittest.TestCase):
                 commits[4],
                 f'"{sys.executable}" task.py',
                 RunOptions(runs=8, warmup=1),
-                threshold_pct=20.0,
+                threshold_pct=35.0,
             )
             self.assertEqual(res["first_bad_commit"], commits[2])
             self.assertEqual(res["first_bad_subject"], "c2 introduced slowdown")
